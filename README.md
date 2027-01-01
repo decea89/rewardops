@@ -2,7 +2,8 @@
 
 An Oracle PL/SQL back office for game rewards. Grant a season bonus once, spend it safely from competing sessions and reconcile every wallet against its ledger.
 
-[![CI](https://github.com/decea89/rewardops/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/decea89/rewardops/actions/workflows/ci.yml)
+[![Manual CI](https://img.shields.io/badge/CI-manual-486581)](https://github.com/decea89/rewardops/actions/workflows/ci.yml)
+[![Local checks](https://img.shields.io/badge/local%20checks-54%20passed-217346)](docs/validation.md)
 ![Oracle](https://img.shields.io/badge/Oracle-Free-C74634)
 ![PL/SQL](https://img.shields.io/badge/PL%2FSQL-19c%20target-414141)
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4)
@@ -13,7 +14,7 @@ An Oracle PL/SQL back office for game rewards. Grant a season bonus once, spend 
 * **Correctness** · Foreign keys and unique constraints enforce the ledger model. PL/SQL packages implement idempotency, domain errors, savepoints, row locking and autonomous auditing.
 * **Campaigns** · BULK COLLECT and FORALL SAVE EXCEPTIONS isolate duplicate grants and retain a per-player error report.
 * **Reporting** · Analytic SQL ranks tied players. A maintained wallet reduced logical reads for a regional top ten from **598 to 67** on the [local fixture](docs/performance.md).
-* **Integration** · ORDS with OAuth 2.0, a typed HTTP client and a direct ODP.NET CLI. Docker and GitHub Actions run utPLSQL and xUnit against Oracle Free.
+* **Integration** · ORDS with OAuth 2.0, a typed HTTP client and a direct ODP.NET CLI. A Docker lab runs utPLSQL and xUnit against Oracle Free.
 
 ```mermaid
 flowchart LR
@@ -62,10 +63,12 @@ Spend accepted
 
 ## Validation
 
+[Local test output](docs/validation.md) includes the reload check, HTTP responses and .NET results. The GitHub Actions workflow is manual. An account restriction prevented the hosted run from starting.
+
 | Component | Local result | Workflow coverage |
 | --- | --- | --- |
 | Oracle Free 26ai | Install, reinstall, seed, zero discrepancies, 38 utPLSQL tests passed | Database job, including uninstall and reload |
-| SQL tuning | Six real plans captured | Uploaded with test results |
+| SQL tuning | Six real plans captured | Buffer counts in the job summary |
 | .NET 10 | Five Oracle integration tests passed, including a measured lock wait | .NET job |
 | ORDS 26.3 | Ten HTTP checks and one typed client test passed | .NET job with optional Compose profile |
 | Oracle 19c | Compatibility target, untested | No 19c instance |
