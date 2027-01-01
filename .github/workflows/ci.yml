@@ -1,0 +1,45 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  integration:
+    name: Oracle Free / ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [database, dotnet]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        if: matrix.suite == 'dotnet'
+        with:
+          dotnet-version: 10.0.x
+      - name: Start Oracle and load the fixture
+        run: |
+          cp .env.example .env
+          make up install seed
+      - name: Verify the database and capture plans
+        if: matrix.suite == 'database'
+        run: |
+          make install test-db perf
+          make uninstall install seed test-db
+      - name: Build and test the client
+        if: matrix.suite == 'dotnet'
+        run: |
+          make test-client
+          REWARDOPS_TEST_HTTP=http://127.0.0.1:8181/ords/rewardops/v1/ make ords
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.suite }}
+          path: |
+            artifacts/*.txt
+            artifacts/*.trx
+      - name: Diagnostics
+        if: failure()
+        run: |
+          docker compose ps
+          grep -E 'ORA-|PLS-|SP2-' artifacts/ut-install.log | tail -30 || true

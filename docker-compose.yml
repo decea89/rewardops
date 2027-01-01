@@ -1,0 +1,29 @@
+services:
+  db:
+    image: gvenzl/oracle-free:slim
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?Copy .env.example to .env}
+    ports:
+      - "127.0.0.1:1521:1521"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 36
+      start_period: 60s
+    volumes:
+      - data:/opt/oracle/oradata
+      - ./db:/work:ro
+  ords:
+    profiles: [ords]
+    build: ./db/ords
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      ORDS_PASSWORD: ${ORDS_PASSWORD}
+    ports:
+      - "127.0.0.1:8181:8181"
+volumes:
+  data:
