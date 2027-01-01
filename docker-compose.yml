@@ -25,5 +25,8 @@ services:
       ORDS_PASSWORD: ${ORDS_PASSWORD}
     ports:
       - "127.0.0.1:8181:8181"
+    volumes:
+      - ords-config:/etc/ords
 volumes:
   data:
+  ords-config:

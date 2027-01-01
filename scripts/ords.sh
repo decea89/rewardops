@@ -1,5 +1,5 @@
 # Sourced by run.sh to share the SQL*Plus connection and environment.
-docker compose --profile ords up -d ords
+docker compose --profile ords up -d --build ords
 base=http://127.0.0.1:8181/ords/rewardops
 for i in {1..120}; do
     if curl -s -o /dev/null "$base/"; then break; fi
