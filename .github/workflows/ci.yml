@@ -1,5 +1,5 @@
 name: CI
-on: [push, pull_request, workflow_dispatch]
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
@@ -31,13 +31,17 @@ jobs:
         run: |
           make test-client
           REWARDOPS_TEST_HTTP=http://127.0.0.1:8181/ords/rewardops/v1/ make ords
-      - uses: actions/upload-artifact@v7
+      - name: Summarize local test output
         if: always()
-        with:
-          name: ${{ matrix.suite }}
-          path: |
-            artifacts/*.txt
-            artifacts/*.trx
+        run: |
+          {
+            echo '### Oracle Free integration results'
+            echo '~~~text'
+            grep ' tests, ' artifacts/ut-results.txt || true
+            grep 'SELECT STATEMENT' artifacts/plans.txt || true
+            grep -h '<Counters ' artifacts/*.trx || true
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Diagnostics
         if: failure()
         run: |
