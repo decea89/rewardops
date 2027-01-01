@@ -1,0 +1,19 @@
+WHENEVER SQLERROR EXIT FAILURE
+BEGIN
+    FOR r IN (
+        SELECT object_name, object_type FROM user_objects
+        WHERE object_type IN ('PACKAGE','VIEW','TRIGGER','TABLE')
+        AND object_name IN (
+            'RO_TEST_ECONOMY','RO_PLAYER_STATUS_TRG','RO_LEADERBOARD_V','RO_RECONCILIATION_V',
+            'RO_BALANCE_V','RO_REPORT_PKG','RO_BATCH_PKG','RO_REWARDS_PKG','RO_PLAYER_PKG',
+            'RO_ERRORS_PKG','RO_BATCH_ERROR','RO_BATCH_RUN','RO_SPEND','RO_GRANT','RO_WALLET',
+            'RO_AUDIT_LOG','RO_REWARD_EVENT','RO_PLAYER','RO_REGION','RO_CURRENCY')
+        ORDER BY CASE object_type WHEN 'TABLE' THEN 2 ELSE 1 END,
+            CASE object_name WHEN 'RO_BATCH_ERROR' THEN 0 WHEN 'RO_PLAYER' THEN 2
+                WHEN 'RO_REWARD_EVENT' THEN 2 WHEN 'RO_REGION' THEN 3 WHEN 'RO_CURRENCY' THEN 3 ELSE 1 END
+    ) LOOP
+        EXECUTE IMMEDIATE 'DROP ' || r.object_type || ' ' || r.object_name ||
+            CASE WHEN r.object_type = 'TABLE' THEN ' PURGE' END;
+    END LOOP;
+END;
+/
